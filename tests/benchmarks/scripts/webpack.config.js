@@ -1,15 +1,22 @@
+const fs = require('fs');
 const path = require('path');
-const { CleanWebpackPlugin } = require('clean-webpack-plugin');
-const CopyPlugin = require('copy-webpack-plugin');
-const GlobEntries = require('webpack-glob-entries');
+
+// One entry per bench file: ./benchs/foo.js -> dist/foo.js
+const entries = (dir, ext) =>
+  Object.fromEntries(
+    fs.readdirSync(dir)
+      .filter((f) => path.extname(f) === ext)
+      .map((f) => [path.basename(f, ext), `${dir}/${f}`]),
+  );
 
 module.exports = {
   mode: 'production',
-  entry: GlobEntries('./benchs/*.js'),
+  entry: entries('./benchs', '.js'),
   output: {
     path: path.join(__dirname, 'dist'),
     libraryTarget: 'commonjs',
     filename: '[name].js',
+    clean: true,
   },
   resolve: {
     extensions: ['.ts', '.js'],
@@ -30,9 +37,6 @@ module.exports = {
   stats: {
     colors: true,
   },
-  plugins: [
-    new CleanWebpackPlugin(),
-  ],
   optimization: {
     // Don't minimize, as it's not used in the browser
     minimize: false,

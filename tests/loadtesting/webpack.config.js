@@ -1,15 +1,23 @@
+const fs = require('fs');
 const path = require('path');
-const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
-const GlobEntries = require('webpack-glob-entries');
+
+// One entry per test file: ./tests/foo.ts -> dist/foo.js
+const entries = (dir, ext) =>
+  Object.fromEntries(
+    fs.readdirSync(dir)
+      .filter((f) => path.extname(f) === ext)
+      .map((f) => [path.basename(f, ext), `${dir}/${f}`]),
+  );
 
 module.exports = {
   mode: 'production',
-  entry: GlobEntries('./tests/*.ts'), // Generates multiple entry for each test
+  entry: entries('./tests', '.ts'), // Generates multiple entry for each test
   output: {
     path: path.join(__dirname, 'dist'),
     libraryTarget: 'commonjs',
     filename: '[name].js',
+    clean: true,
   },
   resolve: {
     extensions: ['.ts', '.js'],
@@ -31,7 +39,6 @@ module.exports = {
     colors: true,
   },
   plugins: [
-    new CleanWebpackPlugin(),
     // Copy assets to the destination folder
     // see `src/post-file-test.ts` for an test example using an asset
     new CopyPlugin({

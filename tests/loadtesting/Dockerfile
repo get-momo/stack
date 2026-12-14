@@ -1,4 +1,4 @@
-FROM node:16-buster
+FROM node:24-bookworm
 # Install ca-certificates
 RUN apt update && apt install -y ca-certificates curl && rm -rf /var/lib/apt/lists/*
 # Install k6
