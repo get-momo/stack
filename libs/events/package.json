@@ -11,5 +11,10 @@
   "dependencies": {
     "json-schema-static-docs": "^0.24.1",
     "yaml": "^2.3.2"
+  },
+  "overrides": {
+    "rimraf": {
+      "glob": "^14.0.6"
+    }
   }
 }
